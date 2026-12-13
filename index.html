@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Giro de Gracia — Intercambio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <header>
+    <h1>🎡 El Giro de Gracia</h1>
+    <button id="btn-open-admin" class="btn-admin">⚙️ Admin</button>
+  </header>
+
+  <main>
+    <!-- PANTALLA DE CARGA -->
+    <section id="view-loading" class="card">
+      <h2>Conectando sorteo...</h2>
+      <p class="desc">Sincronizando participantes en tiempo real.</p>
+    </section>
+
+    <!-- SELECCIONAR TURNO -->
+    <section id="view-select" class="card hidden">
+      <h2>¿Quién va a girar ahora?</h2>
+      <p class="desc">Elige tu nombre. Se ocultará de la ruleta en tu turno y el resultado se sincronizará para todos.</p>
+      <div id="players-list" class="players-grid"></div>
+    </section>
+
+    <!-- CONFIRMACIÓN DE PRIVACIDAD -->
+    <section id="view-confirm" class="card hidden">
+      <h2>Turno de <span id="confirm-name" class="highlight"></span></h2>
+      <p class="desc">Asegúrate de que nadie más mire tu pantalla antes de entrar.</p>
+      <button id="btn-enter-wheel" class="btn btn-green">Sí, soy yo — Ver Ruleta</button>
+      <button id="btn-back-select" class="btn btn-secondary">Volver atrás</button>
+    </section>
+
+    <!-- RULETA -->
+    <section id="view-wheel" class="wheel-stage hidden">
+      <div class="turn-banner">Girando: <span id="active-player-label"></span> (tu nombre está oculto)</div>
+      <div class="canvas-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheel-canvas" width="500" height="500"></canvas>
+        <button class="spin-center" id="spin-btn">GIRAR</button>
+      </div>
+      <p class="desc" id="remaining-info"></p>
+    </section>
+
+    <!-- FINALIZADO -->
+    <section id="view-done" class="card hidden">
+      <h2>🎉 ¡Sorteo Completado!</h2>
+      <p class="desc">Los 7 participantes ya tienen su amigo secreto asignado sin repeticiones.</p>
+    </section>
+  </main>
+
+  <!-- MODAL GANADOR -->
+  <div id="winner-modal" class="modal-backdrop">
+    <div class="card">
+      <p class="muted">Te tocó regalarle a:</p>
+      <div id="winner-display" class="winner-name">---</div>
+      <p class="desc">Memorízalo bien. Al confirmar, quedará guardado y bloqueado para los demás.</p>
+      <button id="btn-confirm-winner" class="btn btn-green">Listo, guardar y salir</button>
+    </div>
+  </div>
+
+  <!-- MODAL PANEL ADMINISTRADOR -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="card admin-card">
+      <h2>Panel de Administrador</h2>
+      <p class="desc">Edita los nombres (uno por línea) y reinicia el sorteo global en la nube.</p>
+      <textarea id="admin-names-input" rows="8"></textarea>
+      <div class="admin-actions">
+        <button id="btn-admin-save" class="btn btn-green">Guardar nombres y reiniciar sorteo</button>
+        <button id="btn-admin-audit" class="btn btn-secondary">Ver asignaciones actuales</button>
+        <pre id="admin-audit-box" class="audit-box hidden"></pre>
+        <button id="btn-admin-close" class="btn btn-danger">Cerrar panel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
