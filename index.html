@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Giro de Gracia — Intercambio de Regalos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-light: #2a2a2a;
+      --primary: #5DADE2;
+      --accent: #21ba45;
+      --danger: #e74c3c;
+      --text: #f5f5f5;
+      --muted: #aaaaaa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior estilo Wheel of Names */
+    header {
+      background: var(--surface);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary);
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .btn-reset:hover { background: var(--danger); color: #fff; }
+
+    /* Contenedor principal */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      width: 100%;
+      max-width: 540px;
+      text-align: center;
+    }
+
+    h2 { margin-bottom: 12px; font-size: 1.5rem; }
+    p.desc { color: var(--muted); margin-bottom: 20px; line-height: 1.5; font-size: 0.95rem; }
+
+    textarea {
+      width: 100%;
+      height: 190px;
+      background: var(--surface-light);
+      border: 2px solid #3a3a3a;
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      padding: 14px;
+      resize: none;
+      margin-bottom: 16px;
+    }
+
+    textarea:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--accent); color: #fff; }
+
+    /* Cuadrícula de selección "¿Quién eres?" */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .player-btn {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 2px solid #3c3c3c;
+      padding: 16px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .player-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #253642;
+    }
+
+    .player-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Zona de la ruleta */
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .turn-banner {
+      background: var(--surface);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid #333;
+    }
+
+    .turn-banner span { color: var(--primary); }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 25px rgba(0,0,0,0.6);
+      cursor: pointer;
+    }
+
+    /* Puntero derecho estilo Wheel of Names */
+    .pointer {
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-top: 18px solid transparent;
+      border-bottom: 18px solid transparent;
+      border-right: 32px solid #ffffff;
+      filter: drop-shadow(-3px 0 4px rgba(0,0,0,0.5));
+      z-index: 10;
+    }
+
+    .spin-center {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #121212;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 4px solid #222;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      z-index: 5;
+    }
+
+    /* Modal de resultado */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .winner-name {
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 18px 0;
+      padding: 16px;
+      background: var(--surface-light);
+      border-radius: 12px;
+      border: 2px dashed var(--accent);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎡 El Giro de Gracia</h1>
+    <button class="btn-reset" onclick="resetGame()">Reiniciar sorteo</button>
+  </header>
+
+  <main>
+    <!-- PASO 1: CONFIGURAR PARTICIPANTES -->
+    <section id="view-setup" class="card">
+      <h2>Participantes del Intercambio</h2>
+      <p class="desc">Ingresa los nombres (uno por línea). El sistema evitará que alguien se saque a sí mismo o que el último se quede sin pareja.</p>
+      <textarea id="names-input" placeholder="Ejemplo:
+Juan Carlos
+Francisco
+Ana
+Luis
+Sofía
+Pedro
+Carla">Juan Carlos
+Francisco
+Ana
+Luis
+Sofía
+Pedro
+Carla</textarea>
+      <button class="btn" onclick="startGame()">Comenzar Sorteo</button>
+    </section>
+
+    <!-- PASO 2: SELECCIONAR TURNO ("¿QUIÉN ERES?") -->
+    <section id="view-select" class="card hidden">
+      <h2>¿Quién va a girar ahora?</h2>
+      <p class="desc">Selecciona tu nombre. Tu nombre desaparecerá temporalmente de la ruleta para que no te toques a ti mismo.</p>
+      <div id="players-list" class="players-grid"></div>
+    </section>
+
+    <!-- PASO 3: CONFIRMACIÓN DE PRIVACIDAD -->
+    <section id="view-confirm" class="card hidden">
+      <h2>Turno de <span id="confirm-name" style="color:var(--primary)"></span></h2>
+      <p class="desc">Asegúrate de que nadie más esté mirando la pantalla antes de girar la ruleta.</p>
+      <button class="btn btn-green" onclick="enterWheel()">Sí, soy yo — Ver Ruleta</button>
+      <button class="btn" style="margin-top:10px; background:#333; color:#fff;" onclick="backToSelect()">Volver atrás</button>
+    </section>
+
+    <!-- PASO 4: RULETA -->
+    <section id="view-wheel" class="wheel-stage hidden">
+      <div class="turn-banner">Girando: <span id="active-player-label"></span> (tu nombre está oculto)</div>
+      <div class="canvas-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheel-canvas" width="500" height="500" onclick="spinWheel()"></canvas>
+        <button class="spin-center" id="spin-btn" onclick="spinWheel()">GIRAR</button>
+      </div>
+      <p class="desc" id="remaining-info"></p>
+    </section>
+
+    <!-- PASO 5: SORTEO FINALIZADO -->
+    <section id="view-done" class="card hidden">
+      <h2>🎉 ¡Sorteo Completado!</h2>
+      <p class="desc">Todos los participantes ya tienen asignado su amigo secreto sin repeticiones.</p>
+      <button class="btn" onclick="resetGame()">Hacer un nuevo sorteo</button>
+    </section>
+  </main>
+
+  <!-- MODAL GANADOR -->
+  <div id="winner-modal" class="modal-backdrop">
+    <div class="card">
+      <p style="color:var(--muted)">Te tocó regalarle a:</p>
+      <div id="winner-display" class="winner-name">---</div>
+      <p class="desc">Memorízalo bien. Al presionar el botón, este nombre se ocultará y quedará eliminado para los demás.</p>
+      <button class="btn btn-green" onclick="confirmAndHide()">Listo, ocultar y pasar turno</button>
+    </div>
+  </div>
+
+  <script>
+    const PALETTE = ['#3369E8', '#D50F25', '#EEB211', '#009925', '#8E44AD', '#E67E22', '#16A085'];
+    const STORAGE_KEY = 'amigo_secreto_wheel_v1';
+
+    let state = {
+      allPlayers: [],
+      pendingTurn: [],      // Quiénes faltan por girar
+      availablePool: [],    // Quiénes aún no tienen quien les regale
+      assignments: {}       // Registro interno { comprador: receptor }
+    };
+
+    let currentPlayer = null;
+    let visibleSlices = [];
+    let currentAngle = 0;
+    let isSpinning = false;
+    let selectedWinner = null;
+
+    // Sonido sintético de clic estilo Wheel of Names (Web Audio API)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTick() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.03);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.03);
+    }
+
+    // Aleatoriedad criptográfica igual que Wheel of Names
+    function secureRandomFloat() {
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      return array[0] / (0xFFFFFFFF + 1);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      try {
+        state = JSON.parse(raw);
+        return state.allPlayers && state.allPlayers.length >= 3;
+      } catch {
+        return false;
+      }
+    }
+
+    function showView(id) {
+      ['view-setup', 'view-select', 'view-confirm', 'view-wheel', 'view-done'].forEach(v => {
+        document.getElementById(v).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function startGame() {
+      const rawLines = document.getElementById('names-input').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const uniqueNames = [...new Set(rawLines)];
+      if (uniqueNames.length < 3) {
+        alert('Ingresa al menos 3 nombres distintos para el intercambio.');
+        return;
+      }
+
+      state = {
+        allPlayers: uniqueNames,
+        pendingTurn: [...uniqueNames],
+        availablePool: [...uniqueNames],
+        assignments: {}
+      };
+      saveState();
+      renderSelectScreen();
+    }
+
+    function renderSelectScreen() {
+      if (state.pendingTurn.length === 0) {
+        showView('view-done');
+        return;
+      }
+      const container = document.getElementById('players-list');
+      container.innerHTML = '';
+
+      state.allPlayers.forEach(name => {
+        const btn = document.createElement('button');
+        btn.className = 'player-btn';
+        const alreadyPlayed = !state.pendingTurn.includes(name);
+        btn.textContent = alreadyPlayed ? `${name} ✓` : name;
+        btn.disabled = alreadyPlayed;
+        btn.onclick = () => askConfirmation(name);
+        container.appendChild(btn);
+      });
+
+      showView('view-select');
+    }
+
+    function askConfirmation(name) {
+      currentPlayer = name;
+      document.getElementById('confirm-name').textContent = name;
+      showView('view-confirm');
+    }
+
+    function backToSelect() {
+      currentPlayer = null;
+      renderSelectScreen();
+    }
+
+    function enterWheel() {
+      // Filtrar disponibles EXCLUYENDO al jugador actual
+      visibleSlices = state.availablePool.filter(n => n !== currentPlayer);
+      document.getElementById('active-player-label').textContent = currentPlayer;
+      document.getElementById('remaining-info').textContent =
+        `Quedan ${state.availablePool.length} personas sin asignar en total (${visibleSlices.length} visibles para ti).`;
+
+      currentAngle = 0;
+      drawWheel();
+      showView('view-wheel');
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const count = visibleSlices.length;
+      const arc = (2 * Math.PI) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const start = currentAngle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = PALETTE[i % PALETTE.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#121212';
+        ctx.stroke();
+
+        // Texto del gajo
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px Quicksand, sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(visibleSlices[i], radius - 24, 8);
+        ctx.restore();
+      }
+    }
+
+    // Cálculo del ganador con seguro anti-bloqueo para el último turno
+    function pickTargetIndex() {
+      // Si quedan 2 turnos (el actual y 1 más)
+      if (state.pendingTurn.length === 2) {
+        const lastPlayer = state.pendingTurn.find(p => p !== currentPlayer);
+        const forcedIdx = visibleSlices.indexOf(lastPlayer);
+        // Si el último jugador aún está en la ruleta, hay que sacarlo ahora
+        // para que no se quede consigo mismo en el turno final.
+        if (forcedIdx !== -1) {
+          return forcedIdx;
+        }
+      }
+      return Math.floor(secureRandomFloat() * visibleSlices.length);
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      const targetIndex = pickTargetIndex();
+      selectedWinner = visibleSlices[targetIndex];
+
+      const count = visibleSlices.length;
+      const arc = (2 * Math.PI) / count;
+
+      // El puntero está a la derecha (ángulo 0 rad).
+      // Calculamos el ángulo final exacto dentro del gajo ganador.
+      const offsetInsideSlice = (0.2 + secureRandomFloat() * 0.6) * arc;
+      const targetAngle = (2 * Math.PI) - (targetIndex * arc + offsetInsideSlice);
+      const extraSpins = (5 + Math.floor(secureRandomFloat() * 3)) * 2 * Math.PI;
+
+      const startAngle = currentAngle % (2 * Math.PI);
+      const finalAngle = extraSpins + targetAngle;
+      const duration = 4200; // 4.2 segundos
+      const startTime = performance.now();
+      let lastSlice = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Desaceleración cúbica suave
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+
+        currentAngle = startAngle + (finalAngle - startAngle) * easeOut;
+        drawWheel();
+
+        // Detectar cambio de gajo bajo el puntero para el sonido de clic
+        const normalized = ((2 * Math.PI) - (currentAngle % (2 * Math.PI))) % (2 * Math.PI);
+        const currentSlice = Math.floor(normalized / arc);
+        if (currentSlice !== lastSlice) {
+          playTick();
+          lastSlice = currentSlice;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById('winner-display').textContent = selectedWinner;
+          document.getElementById('winner-modal').classList.add('active');
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function confirmAndHide() {
+      document.getElementById('winner-modal').classList.remove('active');
+
+      // 1. Registrar asignación
+      state.assignments[currentPlayer] = selectedWinner;
+      // 2. Quitar al jugador actual de la lista de quienes faltan por girar
+      state.pendingTurn = state.pendingTurn.filter(p => p !== currentPlayer);
+      // 3. Eliminar al ganador de la ruleta para que nadie más lo saque
+      state.availablePool = state.availablePool.filter(p => p !== selectedWinner);
+
+      saveState();
+      currentPlayer = null;
+      selectedWinner = null;
+      renderSelectScreen();
+    }
+
+    function resetGame() {
+      if (confirm('¿Seguro que deseas borrar todo el sorteo actual y empezar de cero?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        showView('view-setup');
+      }
+    }
+
+    // Al cargar la página, reanudar si había un sorteo en curso
+    if (loadState()) {
+      renderSelectScreen();
+    } else {
+      showView('view-setup');
+    }
+  </script>
+</body>
+</html>
